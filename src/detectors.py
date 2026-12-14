@@ -1,28 +1,12 @@
-import cv2
-from insightface.app import FaceAnalysis
 from retinaface import RetinaFace
 
-LOW = 0.05
+THRESHOLD = 0.9
+UPSCALE = 2
 
 
-def make_scrfd():
-    app = FaceAnalysis(name="buffalo_l", root="models/insightface",
-                       providers=["CPUExecutionProvider"],
-                       allowed_modules=["detection"])
-    app.prepare(ctx_id=0, det_thresh=LOW, det_size=(1280, 1280))
-
+def make_retinaface(threshold=THRESHOLD):
     def detect(img):
-        out = []
-        for f in app.get(img):
-            x1, y1, x2, y2 = f.bbox
-            out.append((x1, y1, x2 - x1, y2 - y1, float(f.det_score)))
-        return out
-    return detect
-
-
-def make_retinaface():
-    def detect(img):
-        res = RetinaFace.detect_faces(img, threshold=LOW)
+        res = RetinaFace.detect_faces(img, threshold=threshold)
         out = []
         if isinstance(res, dict):
             for f in res.values():
