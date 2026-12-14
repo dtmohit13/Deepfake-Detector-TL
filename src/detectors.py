@@ -1,5 +1,4 @@
 import cv2
-import mediapipe as mp
 from insightface.app import FaceAnalysis
 from retinaface import RetinaFace
 
