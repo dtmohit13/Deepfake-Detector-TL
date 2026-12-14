@@ -1,6 +1,6 @@
 from retinaface import RetinaFace
 
-THRESHOLD = 0.9
+THRESHOLD = 0.8
 UPSCALE = 2
 
 
