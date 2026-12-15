@@ -14,7 +14,7 @@ Input Video -> Frame Extraction -> Face Detection -> Face Cropping -> Saved Face
 - [x] Image basics: load, BGR to RGB, resize, crop, tensor conversion
 - [x] Video: read video properties, extract one frame every N seconds, save frames
 - [x] Face detector selection (MediaPipe, SCRFD and RetinaFace compared). Final choice: RetinaFace
-- [ ] Face cropping with margin and "no face" handling (src/face_utils.py)
+- [x] Face cropping with margin and "no face" handling (src/face_utils.py)
 - [ ] Testing on multiple images and videos
 
 ## Face detector selection
@@ -48,7 +48,11 @@ Speed test on 20 random images: normal 0.42 s per image, 2x 0.43 s per image. Th
 
 ### Decision
 
-RetinaFace, threshold 0.9, with 2x upscaling before detection. It finds about 90% of big faces with far fewer wrong boxes than SCRFD, which matters because every wrong box would be sent to the classifier as a non-face. Limits: tested on WIDER FACE only, not on deepfake frames. RetinaFace still misses about half of the small faces. SCRFD's pretrained models are non-commercial research only. The RetinaFace weights licence is not checked yet. SCRFD and MediaPipe were removed from the project. Terminal output is the only record of these results.
+RetinaFace, threshold 0.8, with 2x upscaling before detection. The comparison tables above only cover thresholds 0.5 and 0.9, so 0.8 was not benchmarked. The "about 90% of big faces" figure was measured at 0.9. RetinaFace finds far fewer wrong boxes than SCRFD, which matters because every wrong box would be sent to the classifier as a non-face. Limits: tested on WIDER FACE only, not on deepfake frames. RetinaFace still misses about half of the small faces. SCRFD's pretrained models are non-commercial research only. The RetinaFace weights licence is not checked yet. SCRFD and MediaPipe were removed from the project. Terminal output is the only record of these results.
+
+## Face cropping
+
+`src/face_utils.py` detects faces and crops them with a 20% margin around each box (detector boxes cut the forehead). If no face is found, it retries once with a 25% black border added around the image, which helps close-up faces. Known limit: the retry runs only when zero faces are found.
 
 ## Libraries
 
@@ -65,7 +69,8 @@ RetinaFace, threshold 0.9, with 2x upscaling before detection. It finds about 90
 - `src/video_utils.py`: extract_frames, save_frames
 - `src/wider_utils.py`: read_wider_labels
 - `src/eval_utils.py`: iou, match
-- `src/detectors.py`: make_retinaface (threshold 0.9)
+- `src/detectors.py`: make_retinaface (THRESHOLD 0.8, UPSCALE 2)
+- `src/face_utils.py`: crop_faces, add_margin (MARGIN 0.20)
 - `notebooks/`: Colab notebooks (experiments)
 - `app/`: web app (upcoming)
 - `data/`: local test images and videos (not committed)
@@ -76,7 +81,7 @@ RetinaFace, threshold 0.9, with 2x upscaling before detection. It finds about 90
 ```bash
 git clone https://github.com/dtmohit13/Deepfake-Detector-TL.git
 cd Deepfake-Detector-TL
-git checkout feature/deepfake-detector
+git checkout feature/26114056-MohitKumar
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -95,4 +100,3 @@ This keeps one frame per second and saves them as JPEG files in `outputs/frames/
 ## Notes
 
 - OpenCV loads images as BGR; models and Matplotlib expect RGB, so we convert.
-- Frames are sampled by time (every N seconds), not by a fixed frame count.
