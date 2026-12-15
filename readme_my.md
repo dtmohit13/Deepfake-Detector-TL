@@ -81,7 +81,6 @@ RetinaFace, threshold 0.8, with 2x upscaling before detection. The comparison ta
 ```bash
 git clone https://github.com/dtmohit13/Deepfake-Detector-TL.git
 cd Deepfake-Detector-TL
-git checkout feature/26114056-MohitKumar
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
